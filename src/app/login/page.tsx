@@ -16,10 +16,12 @@ export default function LoginPage() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [isSignUp, setIsSignUp] = useState(false);
+    const [successMessage, setSuccessMessage] = useState('');
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+        setSuccessMessage('');
         setLoading(true);
 
         console.log('Login form submitted with email:', email);
@@ -35,6 +37,7 @@ export default function LoginPage() {
     const handleSignUp = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+        setSuccessMessage('');
 
         // Validate password confirmation
         if (password !== confirmPassword) {
@@ -50,6 +53,8 @@ export default function LoginPage() {
         setLoading(true);
 
         try {
+            console.log('Starting signup for email:', email);
+
             const { data, error: signUpError } = await supabase.auth.signUp({
                 email,
                 password,
@@ -60,23 +65,46 @@ export default function LoginPage() {
                 }
             });
 
+            console.log('Signup response:', { data, error: signUpError });
+
             if (signUpError) {
+                console.error('Signup error:', signUpError);
                 setError(signUpError.message);
                 setLoading(false);
                 return;
             }
 
             if (data.user) {
-                // Auto-login after signup
+                // Check if user already exists
+                if (data.user.identities && data.user.identities.length === 0) {
+                    setError('This email is already registered. Please log in instead.');
+                    setIsSignUp(false);
+                    setLoading(false);
+                    return;
+                }
+
+                // Check if email confirmation is required
+                const session = data.session;
+                if (!session) {
+                    // Email confirmation required
+                    setSuccessMessage('Account created! Please check your email to confirm your account, then log in.');
+                    setIsSignUp(false);
+                    setLoading(false);
+                    return;
+                }
+
+                // Auto-login after signup (if no email confirmation required)
+                console.log('Attempting auto-login after signup');
                 const success = await login(email, password);
                 if (success) {
                     router.push('/');
                 } else {
-                    setError('Account created! Please log in.');
+                    setSuccessMessage('Account created! Please log in.');
                     setIsSignUp(false);
                 }
             }
         } catch (err: any) {
+            console.error('Signup exception:', err);
             setError(err.message || 'Failed to create account');
         } finally {
             setLoading(false);
@@ -148,6 +176,7 @@ export default function LoginPage() {
                     )}
 
                     {error && <p className={styles.error}>{error}</p>}
+                    {successMessage && <p className={styles.success}>{successMessage}</p>}
 
                     <button
                         type="submit"
@@ -167,6 +196,7 @@ export default function LoginPage() {
                             onClick={() => {
                                 setIsSignUp(!isSignUp);
                                 setError('');
+                                setSuccessMessage('');
                                 setConfirmPassword('');
                             }}
                             style={{
