@@ -60,14 +60,9 @@ CREATE POLICY "Users can update their own profile"
     ON profiles FOR UPDATE
     USING (auth.uid() = id);
 
-CREATE POLICY "Admins can view all profiles"
-    ON profiles FOR SELECT
-    USING (
-        EXISTS (
-            SELECT 1 FROM profiles
-            WHERE id = auth.uid() AND is_admin = TRUE
-        )
-    );
+-- Note: We removed the "Admins can view all profiles" policy because it causes
+-- infinite recursion (it queries the profiles table while being a policy ON profiles).
+-- Admin functionality should use the Supabase service role key instead.
 
 -- Wardrobe items policies
 CREATE POLICY "Users can view their own wardrobe items"

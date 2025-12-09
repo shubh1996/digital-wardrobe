@@ -27,7 +27,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
     const [loading, setLoading] = useState(true);
-    const [users, setUsers] = useState<UserProfile[]>([]);
+    const [users] = useState<UserProfile[]>([]); // Disabled for now - admin functionality needs API routes
     const router = useRouter();
 
     useEffect(() => {
@@ -104,13 +104,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     // Fetch users if admin
+    // Note: Disabled for now because database-level admin policy causes infinite recursion
+    // To implement admin functionality, you need to:
+    // 1. Create a server-side API route that uses Supabase service role key
+    // 2. Call that API route from here instead of directly querying Supabase
     useEffect(() => {
         if (currentUser?.isAdmin) {
-            fetchUsers();
+            // fetchUsers(); // Disabled - see note above
+            console.log('Admin user detected. Admin features require server-side implementation.');
         }
     }, [currentUser]);
 
     const fetchUsers = async () => {
+        // Disabled: Direct queries won't work due to RLS policies
+        // Admin functionality needs to use service role key via API routes
+        console.log('fetchUsers is disabled. Implement via server-side API route with service role key.');
+        return;
+
+        /* Original implementation - keeping for reference
         try {
             const { data, error } = await supabase
                 .from('profiles')
@@ -119,11 +130,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
             if (error) {
                 console.error('Error fetching users:', error);
-                // If we get a 403, it means RLS policy denied access
-                // This is expected for non-admin users
-                if (error.code === 'PGRST301' || error.message.includes('row-level security')) {
-                    console.log('User does not have admin privileges to fetch all profiles');
-                }
                 return;
             }
 
@@ -138,6 +144,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         } catch (err) {
             console.error('Error fetching users:', err);
         }
+        */
     };
 
     const login = async (email: string, password: string) => {
