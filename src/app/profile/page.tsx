@@ -26,7 +26,7 @@ export default function ProfilePage() {
                     {currentUser.name[0]}
                 </div>
                 <h3>{currentUser.name}</h3>
-                <p className="text-sm">@{currentUser.id} {currentUser.isAdmin ? '(Admin)' : ''}</p>
+                <p className="text-sm">@{currentUser.uid} {currentUser.isAdmin ? '(Admin)' : ''}</p>
             </div>
 
             <div className="glass-panel" style={{ overflow: 'hidden' }}>

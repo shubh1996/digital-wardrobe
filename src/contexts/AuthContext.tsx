@@ -26,6 +26,8 @@ interface AuthContextType {
     logout: () => void;
     currentUser: UserProfile | null;
     loading: boolean;
+    users: UserProfile[];
+    addUser: (user: any) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -33,19 +35,15 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
     const [loading, setLoading] = useState(true);
+    const [users, setUsers] = useState<UserProfile[]>([]);
     const router = useRouter();
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
             if (firebaseUser) {
-                // Get extra user details (like isAdmin) from Firestore
-                // For simplicity in this demo, we'll just check if email matches admin
-                // In a real app, fetch from 'users' collection
-
+                // Check admin status
                 let isAdmin = false;
-                // const userDoc = await getDoc(doc(db, "users", firebaseUser.uid));
-                // if (userDoc.exists()) isAdmin = userDoc.data().isAdmin;
-                // Temporary: hardcode admin email
+                // For now, hardcoded admin
                 if (firebaseUser.email === "admin@wardrobe.ai") isAdmin = true;
 
                 setCurrentUser({
@@ -63,6 +61,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return () => unsubscribe();
     }, []);
 
+    // Fetch users if admin
+    useEffect(() => {
+        if (currentUser?.isAdmin) {
+            // In a real app, fetch from Firestore
+            // const q = query(collection(db, "users"));
+            // const unsub = onSnapshot(q, (snap) => setUsers(snap.docs.map(d => d.data() as UserProfile)));
+            // return () => unsub();
+
+            // Mock users for now
+            setUsers([
+                { uid: '1', name: 'Alice', email: 'alice@example.com', isAdmin: false },
+                { uid: '2', name: 'Bob', email: 'bob@example.com', isAdmin: false }
+            ]);
+        }
+    }, [currentUser]);
+
     const login = async (email: string, pass: string) => {
         try {
             await signInWithEmailAndPassword(auth, email, pass);
@@ -79,13 +93,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         router.push('/login');
     };
 
+    const addUser = async (newUser: any) => {
+        // limit implementation for now
+        console.log("Adding user", newUser);
+        const uid = newUser.uid || newUser.id || 'new_user';
+        setUsers(prev => [...prev, { ...newUser, uid: uid, email: newUser.email || (uid + '@example.com') }]);
+    };
+
     return (
         <AuthContext.Provider value={{
             isAuthenticated: !!currentUser,
             login,
             logout,
             currentUser,
-            loading
+            loading,
+            users,
+            addUser
         }}>
             {!loading && children}
         </AuthContext.Provider>
