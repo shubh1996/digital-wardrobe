@@ -2,7 +2,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  /* config options here */
+  experimental: {
+    optimizePackageImports: ['@supabase/supabase-js'],
+  },
+  webpack: (config) => {
+    config.optimization = {
+      ...config.optimization,
+      moduleIds: 'deterministic',
+    };
+    return config;
+  },
 };
 
 

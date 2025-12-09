@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
@@ -63,6 +63,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 .single();
 
             if (error) {
+                console.error('Error fetching profile:', error);
                 // If profile doesn't exist, create one
                 const newProfile = {
                     id: user.id,
@@ -71,16 +72,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     is_admin: user.email === 'admin@wardrobe.ai' // Hardcoded admin for now
                 };
 
-                const { error: insertError } = await supabase
+                const { data: insertedProfile, error: insertError } = await supabase
                     .from('profiles')
-                    .insert([newProfile]);
+                    .insert([newProfile])
+                    .select()
+                    .single();
 
-                if (!insertError) {
+                if (insertError) {
+                    console.error('Error creating profile:', insertError);
+                } else if (insertedProfile) {
                     setCurrentUser({
-                        id: newProfile.id,
-                        email: newProfile.email,
-                        name: newProfile.name,
-                        isAdmin: newProfile.is_admin
+                        id: insertedProfile.id,
+                        email: insertedProfile.email,
+                        name: insertedProfile.name,
+                        isAdmin: insertedProfile.is_admin
                     });
                 }
             } else {
@@ -112,7 +117,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 .select('*')
                 .order('created_at', { ascending: false });
 
-            if (!error && data) {
+            if (error) {
+                console.error('Error fetching users:', error);
+                // If we get a 403, it means RLS policy denied access
+                // This is expected for non-admin users
+                if (error.code === 'PGRST301' || error.message.includes('row-level security')) {
+                    console.log('User does not have admin privileges to fetch all profiles');
+                }
+                return;
+            }
+
+            if (data) {
                 setUsers(data.map(u => ({
                     id: u.id,
                     name: u.name,
