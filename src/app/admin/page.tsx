@@ -27,15 +27,15 @@ export default function AdminPage() {
 
     const handleAddUser = (e: React.FormEvent) => {
         e.preventDefault();
-        if (users.some(u => u.uid === loginId)) {
+        if (users.some(u => u.id === loginId)) {
             alert("User ID already exists!");
             return;
         }
 
         addUser({
-            uid: loginId,
+            id: loginId,
             name: name,
-            // password: password, // removed as not in UserProfile
+            email: `${loginId}@example.com`,
             isAdmin: false
         });
 
@@ -94,14 +94,14 @@ export default function AdminPage() {
                 <h3>Existing Users ({users.length})</h3>
                 <div className={styles.listContainer}>
                     {users.map(u => (
-                        <div key={u.uid} className={`${styles.userCard} glass-card`}>
+                        <div key={u.id} className={`${styles.userCard} glass-card`}>
                             <div className={styles.avatar}>{u.name[0]}</div>
                             <div className={styles.userInfo}>
                                 <div className={styles.userName}>
                                     {u.name}
                                     {u.isAdmin && <span className={styles.adminBadge}>Admin</span>}
                                 </div>
-                                <div className={styles.userId}>@{u.uid}</div>
+                                <div className={styles.userId}>@{u.email}</div>
                             </div>
                         </div>
                     ))}

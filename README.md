@@ -2,21 +2,25 @@
 
 A modern, mobile-first web application for managing your wardrobe digitally. Upload photos of your clothes, organize them by category, and manage your collection with ease.
 
+**Powered by Supabase** - 100% free backend with database, authentication, and storage!
+
 ## ✨ Features
 
-- 📸 **Photo Upload**: Upload and manage photos of your clothing items
-- 🏷️ **Categorization**: Organize items by type, color, season, etc.
+- 📸 **Photo Upload & Storage**: Upload and manage photos of your clothing items
+- 🏷️ **Smart Categorization**: Organize items by type, color, season, brand
 - 🔍 **Filter & Search**: Easily find items in your wardrobe
 - 👤 **Multi-User Support**: Admin panel for managing multiple user profiles
-- 🔐 **Firebase Authentication**: Secure login and user management
+- 🔐 **Secure Authentication**: Email/password login with Supabase Auth
+- 💾 **Cloud Database**: All data stored securely in Supabase (PostgreSQL)
 - 📱 **Mobile-First Design**: Optimized for mobile devices with responsive design
+- 🆓 **100% Free**: No credit card required, generous free tier
 
-## 🚀 Getting Started
+## 🚀 Quick Start
 
 ### Prerequisites
 
 - Node.js 18+ installed
-- Firebase project set up ([Create one here](https://console.firebase.google.com/))
+- Supabase account ([Sign up free](https://supabase.com/))
 
 ### Installation
 
@@ -31,111 +35,34 @@ A modern, mobile-first web application for managing your wardrobe digitally. Upl
    npm install
    ```
 
-3. **Set up environment variables**
+3. **Set up Supabase** (5 minutes)
    
-   Copy the example environment file:
+   Follow the detailed guide: **[SUPABASE_SETUP.md](./SUPABASE_SETUP.md)**
+   
+   Quick version:
+   - Create a project at [supabase.com](https://supabase.com)
+   - Copy your project URL and anon key
+   - Run the SQL schema from `supabase/schema.sql`
+   - Create a storage bucket named `wardrobe-images`
+
+4. **Configure environment variables**
+   
    ```bash
    cp .env.local.example .env.local
    ```
    
-   Then edit `.env.local` and add your Firebase configuration values from the [Firebase Console](https://console.firebase.google.com/):
-   - Go to Project Settings > General > Your apps
-   - Select your web app or create one
-   - Copy the configuration values
+   Edit `.env.local` and add your Supabase credentials:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   ```
 
-4. **Run the development server**
+5. **Run the development server**
    ```bash
    npm run dev
    ```
 
-   Open [http://localhost:3000](http://localhost:3000) to see your app.
-
-## 🔥 Firebase Setup
-
-### 1. Create Firebase Project
-
-1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Create a new project
-3. Enable **Authentication** (Email/Password provider)
-4. Enable **Firestore Database**
-5. Enable **Storage**
-
-### 2. Initialize Firebase Hosting
-
-```bash
-npx firebase login
-npx firebase init hosting
-```
-
-Select:
-- Use an existing project (select your Firebase project)
-- Public directory: `.` (current directory)
-- Configure as a single-page app: Yes
-- Set up automatic builds with GitHub: Yes (if you want auto-deployment)
-
-### 3. Create `.firebaserc` file
-
-Create a `.firebaserc` file in the project root:
-
-```json
-{
-  "projects": {
-    "default": "your-project-id"
-  }
-}
-```
-
-Replace `your-project-id` with your actual Firebase project ID.
-
-## 🚢 Deployment
-
-### Manual Deployment
-
-```bash
-npm run build
-npx firebase deploy
-```
-
-### Automatic Deployment with GitHub Actions
-
-This project includes a GitHub Actions workflow that automatically deploys to Firebase when you push to the `main` branch.
-
-#### Setup Steps:
-
-1. **Get Firebase Service Account Key**
-   ```bash
-   npx firebase login
-   npx firebase projects:list
-   ```
-   
-   Then generate a service account:
-   - Go to [Google Cloud Console](https://console.cloud.google.com/)
-   - Select your Firebase project
-   - Go to IAM & Admin > Service Accounts
-   - Create a new service account with "Firebase Hosting Admin" role
-   - Create and download a JSON key
-
-2. **Add GitHub Secrets**
-   
-   Go to your GitHub repository > Settings > Secrets and variables > Actions
-   
-   Add the following secrets:
-   - `FIREBASE_SERVICE_ACCOUNT`: Paste the entire JSON key content
-   - `NEXT_PUBLIC_FIREBASE_API_KEY`: Your Firebase API key
-   - `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`: Your auth domain
-   - `NEXT_PUBLIC_FIREBASE_PROJECT_ID`: Your project ID
-   - `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`: Your storage bucket
-   - `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`: Your sender ID
-   - `NEXT_PUBLIC_FIREBASE_APP_ID`: Your app ID
-
-3. **Push to GitHub**
-   ```bash
-   git add .
-   git commit -m "Setup Firebase deployment"
-   git push origin main
-   ```
-
-The GitHub Action will automatically build and deploy your app! 🎉
+   Open [http://localhost:3000](http://localhost:3000) 🎉
 
 ## 📁 Project Structure
 
@@ -147,12 +74,13 @@ digital-wardrobe/
 │   │   ├── login/        # Login page
 │   │   ├── profile/      # User profile
 │   │   └── upload/       # Upload interface
-│   ├── components/       # Reusable components
+│   ├── components/       # Reusable UI components
 │   ├── contexts/         # React contexts (Auth, Wardrobe)
-│   └── lib/              # Utilities and Firebase config
+│   └── lib/              # Utilities and Supabase client
+├── supabase/
+│   └── schema.sql        # Database schema
 ├── public/               # Static assets
-├── .github/workflows/    # GitHub Actions
-└── firebase.json         # Firebase configuration
+└── SUPABASE_SETUP.md     # Detailed setup guide
 ```
 
 ## 🛠️ Tech Stack
@@ -160,14 +88,125 @@ digital-wardrobe/
 - **Framework**: Next.js 15 (App Router)
 - **Language**: TypeScript
 - **Styling**: CSS Modules with custom design system
-- **Backend**: Firebase (Auth, Firestore, Storage)
-- **Deployment**: Firebase Hosting
-- **CI/CD**: GitHub Actions
+- **Backend**: Supabase (PostgreSQL + Auth + Storage)
+- **Deployment**: Vercel (recommended) or any Next.js host
 
-## 📝 License
+## 🔥 Why Supabase?
 
-MIT
+| Feature | Supabase (Free) | Firebase (Free) |
+|---------|----------------|-----------------|
+| Database | 500 MB PostgreSQL | 1 GB NoSQL |
+| Storage | 1 GB | 5 GB |
+| Bandwidth | 2 GB/month | 10 GB/month |
+| **Query Power** | ✅ Full SQL | ❌ Limited queries |
+| **Cost** | 100% Free | Free tier limits |
+| **Credit Card** | ❌ Not required | ❌ Not required |
+
+**Result**: Better database, easier queries, completely free! 🎉
+
+## 🚢 Deployment
+
+### Deploy to Vercel (Recommended)
+
+1. **Push your code to GitHub**
+   ```bash
+   git add .
+   git commit -m "Ready for deployment"
+   git push origin main
+   ```
+
+2. **Deploy to Vercel**
+   - Go to [vercel.com](https://vercel.com)
+   - Import your GitHub repository
+   - Add environment variables:
+     - `NEXT_PUBLIC_SUPABASE_URL`
+     - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - Click "Deploy"
+
+3. **Done!** Your app is live 🚀
+
+### Other Hosting Options
+
+- **Netlify**: Works great with Next.js
+- **Railway**: Free tier available
+- **Fly.io**: Good for global deployment
+
+## 📊 Database Schema
+
+### Tables
+
+**profiles**
+- User information and admin status
+- Automatically created on signup
+
+**wardrobe_items**
+- Clothing items with images and metadata
+- Linked to user profiles
+
+### Storage
+
+**wardrobe-images** bucket
+- Public read access
+- User-specific upload permissions
+- Organized by user ID
+
+## 🔐 Security
+
+- **Row Level Security (RLS)**: Users can only access their own data
+- **Storage Policies**: Users can only upload/delete their own images
+- **Authentication**: Secure email/password auth via Supabase
+- **Admin Controls**: Special permissions for admin users
+
+## 🎯 Free Tier Limits
+
+With Supabase free tier, you get:
+- **500 MB database** = ~5,000-10,000 clothing items
+- **1 GB storage** = ~1,000-2,000 high-quality images
+- **2 GB bandwidth/month** = ~20,000 page views
+- **Unlimited users**
+- **Unlimited API requests**
+
+**Perfect for personal use and small communities!**
+
+## 📝 Development
+
+```bash
+# Start dev server
+npm run dev
+
+# Build for production
+npm run build
+
+# Start production server
+npm start
+
+# Type checking
+npm run type-check
+
+# Linting
+npm run lint
+```
 
 ## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+MIT License - feel free to use this project for personal or commercial purposes.
+
+## 🆘 Need Help?
+
+- **Setup Issues**: Check [SUPABASE_SETUP.md](./SUPABASE_SETUP.md)
+- **Supabase Docs**: [supabase.com/docs](https://supabase.com/docs)
+- **Create an Issue**: [GitHub Issues](https://github.com/shubh1996/digital-wardrobe/issues)
+
+---
+
+**Made with ❤️ using Next.js and Supabase**

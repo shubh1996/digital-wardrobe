@@ -2,19 +2,11 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { auth, db } from '@/lib/firebase';
-import {
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged,
-    User as FirebaseUser,
-    createUserWithEmailAndPassword,
-    updateProfile
-} from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { supabase } from '@/lib/supabase';
+import type { User } from '@supabase/supabase-js';
 
 export type UserProfile = {
-    uid: string;
+    id: string;
     name: string;
     email: string;
     isAdmin: boolean;
@@ -39,49 +31,117 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const router = useRouter();
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-            if (firebaseUser) {
-                // Check admin status
-                let isAdmin = false;
-                // For now, hardcoded admin
-                if (firebaseUser.email === "admin@wardrobe.ai") isAdmin = true;
-
-                setCurrentUser({
-                    uid: firebaseUser.uid,
-                    name: firebaseUser.displayName || 'User',
-                    email: firebaseUser.email || '',
-                    isAdmin
-                });
+        // Check active session
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            if (session?.user) {
+                loadUserProfile(session.user);
             } else {
-                setCurrentUser(null);
+                setLoading(false);
             }
-            setLoading(false);
         });
 
-        return () => unsubscribe();
+        // Listen for auth changes
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            if (session?.user) {
+                loadUserProfile(session.user);
+            } else {
+                setCurrentUser(null);
+                setLoading(false);
+            }
+        });
+
+        return () => subscription.unsubscribe();
     }, []);
+
+    const loadUserProfile = async (user: User) => {
+        try {
+            // Get user profile from profiles table
+            const { data: profile, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', user.id)
+                .single();
+
+            if (error) {
+                // If profile doesn't exist, create one
+                const newProfile = {
+                    id: user.id,
+                    email: user.email || '',
+                    name: user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+                    is_admin: user.email === 'admin@wardrobe.ai' // Hardcoded admin for now
+                };
+
+                const { error: insertError } = await supabase
+                    .from('profiles')
+                    .insert([newProfile]);
+
+                if (!insertError) {
+                    setCurrentUser({
+                        id: newProfile.id,
+                        email: newProfile.email,
+                        name: newProfile.name,
+                        isAdmin: newProfile.is_admin
+                    });
+                }
+            } else {
+                setCurrentUser({
+                    id: profile.id,
+                    email: profile.email,
+                    name: profile.name,
+                    isAdmin: profile.is_admin
+                });
+            }
+        } catch (err) {
+            console.error('Error loading user profile:', err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     // Fetch users if admin
     useEffect(() => {
         if (currentUser?.isAdmin) {
-            // In a real app, fetch from Firestore
-            // const q = query(collection(db, "users"));
-            // const unsub = onSnapshot(q, (snap) => setUsers(snap.docs.map(d => d.data() as UserProfile)));
-            // return () => unsub();
-
-            // Mock users for now
-            setUsers([
-                { uid: '1', name: 'Alice', email: 'alice@example.com', isAdmin: false },
-                { uid: '2', name: 'Bob', email: 'bob@example.com', isAdmin: false }
-            ]);
+            fetchUsers();
         }
     }, [currentUser]);
 
-    const login = async (email: string, pass: string) => {
+    const fetchUsers = async () => {
         try {
-            await signInWithEmailAndPassword(auth, email, pass);
-            router.push('/');
-            return true;
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (!error && data) {
+                setUsers(data.map(u => ({
+                    id: u.id,
+                    name: u.name,
+                    email: u.email,
+                    isAdmin: u.is_admin
+                })));
+            }
+        } catch (err) {
+            console.error('Error fetching users:', err);
+        }
+    };
+
+    const login = async (email: string, password: string) => {
+        try {
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email,
+                password
+            });
+
+            if (error) {
+                console.error("Login failed:", error.message);
+                return false;
+            }
+
+            if (data.user) {
+                router.push('/');
+                return true;
+            }
+            return false;
         } catch (error) {
             console.error("Login failed", error);
             return false;
@@ -89,15 +149,36 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const logout = async () => {
-        await signOut(auth);
+        await supabase.auth.signOut();
+        setCurrentUser(null);
         router.push('/login');
     };
 
     const addUser = async (newUser: any) => {
-        // limit implementation for now
-        console.log("Adding user", newUser);
-        const uid = newUser.uid || newUser.id || 'new_user';
-        setUsers(prev => [...prev, { ...newUser, uid: uid, email: newUser.email || (uid + '@example.com') }]);
+        try {
+            // In Supabase, you'd typically use the admin API to create users
+            // For now, we'll just add to the profiles table
+            // In production, you'd want to use Supabase Auth Admin API
+            console.log("Adding user", newUser);
+
+            // This is a placeholder - in production you'd create the auth user first
+            const { data, error } = await supabase
+                .from('profiles')
+                .insert([{
+                    id: newUser.uid || crypto.randomUUID(),
+                    email: newUser.email || `${newUser.uid}@example.com`,
+                    name: newUser.name,
+                    is_admin: newUser.isAdmin || false
+                }])
+                .select()
+                .single();
+
+            if (!error && data) {
+                await fetchUsers(); // Refresh the users list
+            }
+        } catch (err) {
+            console.error('Error adding user:', err);
+        }
     };
 
     return (
