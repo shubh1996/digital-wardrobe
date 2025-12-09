@@ -65,13 +65,11 @@ async function removeBackgroundClient(file: File): Promise<Blob> {
         // Dynamic import to avoid SSR issues
         const { removeBackground: removeBg } = await import('@imgly/background-removal');
 
-        // Process the image with optimized settings
+        // Process the image with default settings (uses unpkg.com CDN automatically)
         const blob = await removeBg(file, {
-            // Use CDN for model files (faster, no need to host)
-            publicPath: 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/dist/resources/',
             // Progress callback (optional - can be used for progress bar)
             progress: (key, current, total) => {
-                console.log(`${key}: ${Math.round((current / total) * 100)}%`);
+                console.log(`Background removal: ${key} - ${Math.round((current / total) * 100)}%`);
             },
         });
 
