@@ -127,23 +127,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const login = async (email: string, password: string) => {
         try {
+            console.log('Attempting login with email:', email);
+
             const { data, error } = await supabase.auth.signInWithPassword({
                 email,
                 password
             });
 
             if (error) {
-                console.error("Login failed:", error.message);
+                console.error("Login error details:", {
+                    message: error.message,
+                    status: error.status,
+                    name: error.name
+                });
                 return false;
             }
 
             if (data.user) {
+                console.log('Login successful for user:', data.user.email);
                 router.push('/');
                 return true;
             }
+
+            console.error('Login failed: No user data returned');
             return false;
         } catch (error) {
-            console.error("Login failed", error);
+            console.error("Login exception:", error);
             return false;
         }
     };
