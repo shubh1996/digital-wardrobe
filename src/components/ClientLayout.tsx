@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { WardrobeProvider } from '@/contexts/WardrobeContext';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 import Header from './Header';
 import Navbar from './Navbar';
 import AddItemModal from './AddItemModal';
@@ -56,10 +57,12 @@ const InnerLayout = ({ children }: { children: React.ReactNode }) => {
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
     return (
-        <AuthProvider>
-            <WardrobeProvider>
-                <InnerLayout>{children}</InnerLayout>
-            </WardrobeProvider>
-        </AuthProvider>
+        <ThemeProvider>
+            <AuthProvider>
+                <WardrobeProvider>
+                    <InnerLayout>{children}</InnerLayout>
+                </WardrobeProvider>
+            </AuthProvider>
+        </ThemeProvider>
     );
 }

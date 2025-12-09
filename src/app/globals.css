@@ -1,7 +1,24 @@
 :root {
+  /* Font */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Dimensions & Spacing */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  --header-height: 60px;
+  --nav-height: 80px;
+  --content-width: 600px;
+}
+
+/* Dark Theme (Default) */
+:root,
+:root.theme-dark {
   /* Premium Dark Theme Palette */
-  /* Deep void background - almost black but with depth */
   --background: #030305;
+  --bg-secondary: #0a0a0f;
   --foreground: #f0f0f0;
 
   /* Primary: Electric Indigo - Vibrant & Digital */
@@ -22,19 +39,77 @@
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-blur: 20px;
 
-  /* Font */
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Text */
+  --text-secondary: #a1a1aa;
+}
 
-  /* Dimensions & Spacing */
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+/* Light Theme */
+:root.theme-light {
+  --background: #f8f9fa;
+  --bg-secondary: #ffffff;
+  --foreground: #1a1a1a;
 
-  --header-height: 60px;
-  --nav-height: 80px;
-  /* Taller for mobile touch targets */
-  --content-width: 600px;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-glow: rgba(79, 70, 229, 0.3);
+
+  --secondary: #9333ea;
+
+  --surface: rgba(0, 0, 0, 0.03);
+  --surface-hover: rgba(0, 0, 0, 0.06);
+  --surface-border: rgba(0, 0, 0, 0.08);
+
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-blur: 20px;
+
+  --text-secondary: #6b7280;
+}
+
+/* Warm Theme */
+:root.theme-warm {
+  --background: #1a1412;
+  --bg-secondary: #251f1c;
+  --foreground: #fef3e2;
+
+  --primary: #f59e0b;
+  --primary-hover: #d97706;
+  --primary-glow: rgba(245, 158, 11, 0.4);
+
+  --secondary: #fb923c;
+
+  --surface: rgba(254, 243, 226, 0.05);
+  --surface-hover: rgba(254, 243, 226, 0.1);
+  --surface-border: rgba(254, 243, 226, 0.1);
+
+  --glass-bg: rgba(26, 20, 18, 0.7);
+  --glass-border: rgba(254, 243, 226, 0.1);
+  --glass-blur: 20px;
+
+  --text-secondary: #d4b896;
+}
+
+/* Cool Theme */
+:root.theme-cool {
+  --background: #0a1628;
+  --bg-secondary: #112240;
+  --foreground: #e6f1ff;
+
+  --primary: #0ea5e9;
+  --primary-hover: #0284c7;
+  --primary-glow: rgba(14, 165, 233, 0.4);
+
+  --secondary: #06b6d4;
+
+  --surface: rgba(230, 241, 255, 0.05);
+  --surface-hover: rgba(230, 241, 255, 0.1);
+  --surface-border: rgba(230, 241, 255, 0.1);
+
+  --glass-bg: rgba(10, 22, 40, 0.7);
+  --glass-border: rgba(230, 241, 255, 0.1);
+  --glass-blur: 20px;
+
+  --text-secondary: #94a3b8;
 }
 
 * {
@@ -57,11 +132,37 @@ body {
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background 0.3s ease, color 0.3s ease;
+}
 
-  /* Premium Gradient Background */
+/* Dark Theme Background */
+.theme-dark body,
+body {
   background-image:
     radial-gradient(circle at 10% 0%, rgba(99, 102, 241, 0.15), transparent 40%),
     radial-gradient(circle at 90% 90%, rgba(168, 85, 247, 0.1), transparent 40%);
+  background-attachment: fixed;
+}
+
+/* Light Theme Background */
+.theme-light body {
+  background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+  background-attachment: fixed;
+}
+
+/* Warm Theme Background */
+.theme-warm body {
+  background-image:
+    radial-gradient(circle at 10% 0%, rgba(245, 158, 11, 0.15), transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba(251, 146, 60, 0.1), transparent 40%);
+  background-attachment: fixed;
+}
+
+/* Cool Theme Background */
+.theme-cool body {
+  background-image:
+    radial-gradient(circle at 10% 0%, rgba(14, 165, 233, 0.15), transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba(6, 182, 212, 0.1), transparent 40%);
   background-attachment: fixed;
 }
 
@@ -125,7 +226,7 @@ a {
 
 .text-sm {
   font-size: 0.875rem;
-  color: #a1a1aa;
+  color: var(--text-secondary);
 }
 
 .text-h1 {
