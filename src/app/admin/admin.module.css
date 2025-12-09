@@ -1,0 +1,100 @@
+.container {
+    padding-bottom: 40px;
+}
+
+.card {
+    padding: 24px;
+    margin-bottom: 32px;
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, #f472b6, #a855f7);
+    /* Different gradient for admin */
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.form {
+    margin-top: 16px;
+}
+
+.inputGroup {
+    margin-bottom: 16px;
+}
+
+.inputGroup label {
+    display: block;
+    font-size: 0.8rem;
+    color: #a1a1aa;
+    margin-bottom: 6px;
+}
+
+.input {
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-sm);
+    color: white;
+    font-size: 0.95rem;
+    outline: none;
+}
+
+.input:focus {
+    border-color: var(--secondary);
+}
+
+.userList h3 {
+    margin-bottom: 16px;
+}
+
+.listContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.userCard {
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.userInfo {
+    flex: 1;
+}
+
+.userName {
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.userId {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.adminBadge {
+    font-size: 0.6rem;
+    background: var(--primary);
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    color: white;
+}
