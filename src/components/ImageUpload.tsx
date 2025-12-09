@@ -188,21 +188,13 @@ export default function ImageUpload({ onImageProcessed, onCancel }: ImageUploadP
                                 </button>
                             </>
                         ) : (
-                            <>
-                                <button
-                                    onClick={handleReset}
-                                    className="glass-button"
-                                >
-                                    ✓ Use This Image
-                                </button>
-                                <button
-                                    onClick={handleReset}
-                                    className="glass-button"
-                                    style={{ opacity: 0.7 }}
-                                >
-                                    Try Again
-                                </button>
-                            </>
+                            <button
+                                onClick={handleReset}
+                                className="glass-button"
+                                style={{ opacity: 0.7 }}
+                            >
+                                Try Different Image
+                            </button>
                         )}
 
                         {onCancel && (

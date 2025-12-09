@@ -17,7 +17,10 @@ export default function Home() {
 
       {/* Floating Add Button */}
       <button
-        onClick={() => setShowAddModal(true)}
+        onClick={() => {
+          console.log('Add button clicked');
+          setShowAddModal(true);
+        }}
         className="glass-button"
         style={{
           position: 'fixed',
@@ -39,7 +42,10 @@ export default function Home() {
 
       {/* Add Item Modal */}
       {showAddModal && (
-        <AddItemModal onClose={() => setShowAddModal(false)} />
+        <AddItemModal onClose={() => {
+          console.log('Closing modal');
+          setShowAddModal(false);
+        }} />
       )}
     </>
   );
