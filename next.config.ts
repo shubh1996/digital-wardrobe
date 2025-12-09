@@ -5,13 +5,8 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['@supabase/supabase-js'],
   },
-  webpack: (config) => {
-    config.optimization = {
-      ...config.optimization,
-      moduleIds: 'deterministic',
-    };
-    return config;
-  },
+  // Empty turbopack config to silence the warning and use Turbopack by default
+  turbopack: {},
 };
 
 
